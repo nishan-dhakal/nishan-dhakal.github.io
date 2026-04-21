@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nishan Dhakal // Cybersecurity Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#050a14;--bg2:#0a1020;--bg3:#0d1528;
+--cyan:#00d4ff;--green:#00ff88;--amber:#ffaa00;--red:#ff3355;--purple:#aa44ff;
+--text:#e0e8f0;--muted:#5a7090;
+--mono:'JetBrains Mono',monospace;--display:'Outfit',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow-x:hidden;cursor:crosshair}
+::selection{background:var(--cyan);color:var(--bg)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:3px}
+
+canvas#matrix{position:fixed;top:0;left:0;z-index:0;opacity:0.04;pointer-events:none}
+
+.noise{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0.025;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.scanline{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;
+background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,0.008) 2px,rgba(0,212,255,0.008) 4px)}
+
+.content{position:relative;z-index:2}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;
+background:radial-gradient(circle,rgba(0,212,255,0.06) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 4s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border:1px solid rgba(0,212,255,0.2);border-radius:20px;font-size:11px;color:var(--cyan);letter-spacing:3px;text-transform:uppercase;margin-bottom:30px;opacity:0;animation:fade-up 0.8s ease forwards 0.5s}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.hero-name{font-family:var(--display);font-size:clamp(48px,8vw,96px);font-weight:800;letter-spacing:-2px;line-height:0.95;
+background:linear-gradient(135deg,#fff 0%,var(--cyan) 50%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+opacity:0;animation:fade-up 1s ease forwards 0.8s}
+
+.hero-title{font-size:clamp(14px,2vw,20px);color:var(--muted);margin-top:16px;letter-spacing:6px;text-transform:uppercase;
+opacity:0;animation:fade-up 0.8s ease forwards 1.2s}
+
+.hero-terminal{margin-top:40px;background:var(--bg2);border:1px solid rgba(0,212,255,0.15);border-radius:8px;padding:20px 28px;
+max-width:620px;width:90%;opacity:0;animation:fade-up 0.8s ease forwards 1.6s}
+.terminal-bar{display:flex;gap:6px;margin-bottom:12px}
+.terminal-bar span{width:10px;height:10px;border-radius:50%}
+.terminal-bar .r{background:var(--red)}.terminal-bar .y{background:var(--amber)}.terminal-bar .g{background:var(--green)}
+.terminal-text{font-size:13px;line-height:1.8;color:var(--green)}
+.terminal-text .prompt{color:var(--cyan)}
+.terminal-text .cmd{color:#fff}
+.terminal-text .out{color:var(--muted)}
+#typed-cmd{border-right:2px solid var(--cyan);padding-right:4px;animation:cursor-blink 0.8s step-end infinite}
+@keyframes cursor-blink{0%,100%{border-color:var(--cyan)}50%{border-color:transparent}}
+
+.scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
+opacity:0;animation:fade-up 0.8s ease forwards 2.2s}
+.scroll-hint span{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted)}
+.scroll-arrow{width:20px;height:20px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);transform:rotate(45deg);animation:bounce-arrow 2s infinite}
+@keyframes bounce-arrow{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(8px) rotate(45deg)}}
+
+@keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTIONS */
+section{padding:100px 40px;max-width:1200px;margin:0 auto}
+.section-label{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.section-label::before{content:'//';color:var(--muted)}
+.section-title{font-family:var(--display);font-size:clamp(28px,4vw,42px);font-weight:600;margin-bottom:50px;color:#fff}
+
+/* THREAT DASHBOARD */
+.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:40px}
+.stat-card{background:var(--bg2);border:1px solid rgba(0,212,255,0.1);border-radius:8px;padding:24px;position:relative;overflow:hidden;
+transition:border-color 0.3s,transform 0.3s}
+.stat-card:hover{border-color:var(--cyan);transform:translateY(-4px)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;width:100%;height:2px;
+background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity 0.3s}
+.stat-card:hover::after{opacity:1}
+.stat-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-value{font-family:var(--display);font-size:36px;font-weight:800;margin-bottom:4px}
+.stat-value.cyan{color:var(--cyan)}.stat-value.green{color:var(--green)}
+.stat-value.amber{color:var(--amber)}.stat-value.red{color:var(--red)}
+.stat-sub{font-size:11px;color:var(--muted)}
+
+/* LIVE THREAT FEED */
+.threat-feed{background:var(--bg2);border:1px solid rgba(0,212,255,0.1);border-radius:8px;padding:20px;margin-top:20px}
+.threat-feed-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.threat-feed-title{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+.feed-entries{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow:hidden}
+.feed-entry{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:4px;font-size:12px;background:rgba(0,212,255,0.03);
+border-left:2px solid var(--red);animation:slide-in 0.5s ease}
+.feed-entry.warn{border-left-color:var(--amber)}
+.feed-entry.info{border-left-color:var(--cyan)}
+.feed-entry .time{color:var(--muted);min-width:70px}
+.feed-entry .type{padding:2px 8px;border-radius:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;min-width:70px;text-align:center}
+.feed-entry .type.crit{background:rgba(255,51,85,0.15);color:var(--red)}
+.feed-entry .type.warn{background:rgba(255,170,0,0.15);color:var(--amber)}
+.feed-entry .type.info{background:rgba(0,212,255,0.15);color:var(--cyan)}
+.feed-entry .msg{color:var(--text);flex:1}
+@keyframes slide-in{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.skill-category{background:var(--bg2);border:1px solid rgba(0,212,255,0.08);border-radius:8px;padding:24px;transition:border-color 0.3s}
+.skill-category:hover{border-color:rgba(0,212,255,0.25)}
+.skill-cat-title{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.skill-cat-title .icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.skill-item{margin-bottom:14px}
+.skill-item-header{display:flex;justify-content:space-between;margin-bottom:5px}
+.skill-item-name{font-size:12px;color:var(--text)}
+.skill-item-pct{font-size:11px;font-weight:600}
+.skill-bar{height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden}
+.skill-bar-fill{height:100%;border-radius:2px;width:0;transition:width 1.5s cubic-bezier(0.25,0.46,0.45,0.94)}
+
+/* CERTIFICATIONS */
+.cert-timeline{position:relative;padding-left:30px}
+.cert-timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--cyan),var(--green),var(--purple))}
+.cert-item{position:relative;margin-bottom:30px;padding:20px;background:var(--bg2);border:1px solid rgba(0,212,255,0.08);border-radius:8px;
+transition:border-color 0.3s,transform 0.3s}
+.cert-item:hover{border-color:var(--cyan);transform:translateX(6px)}
+.cert-item::before{content:'';position:absolute;left:-26px;top:24px;width:12px;height:12px;border-radius:50%;border:2px solid var(--cyan);background:var(--bg)}
+.cert-status{display:inline-block;padding:2px 10px;border-radius:12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.cert-status.done{background:rgba(0,255,136,0.12);color:var(--green)}
+.cert-status.progress{background:rgba(0,212,255,0.12);color:var(--cyan)}
+.cert-status.planned{background:rgba(170,68,255,0.12);color:var(--purple)}
+.cert-name{font-family:var(--display);font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
+.cert-org{font-size:12px;color:var(--muted)}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+.project-card{background:var(--bg2);border:1px solid rgba(0,212,255,0.08);border-radius:8px;overflow:hidden;
+transition:border-color 0.4s,transform 0.3s}
+.project-card:hover{border-color:var(--cyan);transform:translateY(-6px)}
+.project-header{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.project-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.project-tags{display:flex;gap:6px;flex-wrap:wrap}
+.project-tag{padding:2px 8px;border-radius:3px;font-size:10px;letter-spacing:1px;background:rgba(0,212,255,0.08);color:var(--cyan)}
+.project-body{padding:16px 24px 24px}
+.project-name{font-family:var(--display);font-size:18px;font-weight:600;color:#fff;margin-bottom:8px}
+.project-desc{font-size:12px;line-height:1.7;color:var(--muted)}
+.project-footer{padding:0 24px 20px;display:flex;gap:16px}
+.project-link{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);text-decoration:none;transition:color 0.3s;
+display:flex;align-items:center;gap:6px}
+.project-link:hover{color:var(--green)}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px}
+.contact-card{display:flex;align-items:center;gap:14px;padding:20px;background:var(--bg2);border:1px solid rgba(0,212,255,0.08);
+border-radius:8px;text-decoration:none;color:var(--text);transition:border-color 0.3s,transform 0.3s}
+.contact-card:hover{border-color:var(--cyan);transform:translateY(-4px)}
+.contact-icon{width:40px;height:40px;border-radius:8px;background:rgba(0,212,255,0.08);display:flex;align-items:center;justify-content:center;
+font-size:16px;color:var(--cyan)}
+.contact-info .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.contact-info .value{font-size:13px;color:var(--cyan)}
+
+/* FOOTER */
+footer{text-align:center;padding:60px 40px;border-top:1px solid rgba(0,212,255,0.08)}
+footer p{font-size:12px;color:var(--muted);letter-spacing:2px}
+footer .quote{font-style:italic;color:var(--cyan);margin-bottom:12px;font-size:13px}
+
+/* SCROLL ANIMATIONS */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;
+background:rgba(5,10,20,0.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,212,255,0.06);
+opacity:0;animation:fade-in 0.5s ease forwards 0.3s}
+@keyframes fade-in{to{opacity:1}}
+.nav-logo{font-family:var(--display);font-weight:800;font-size:18px;color:#fff;letter-spacing:-1px}
+.nav-logo span{color:var(--cyan)}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.3s;position:relative}
+.nav-links a:hover{color:var(--cyan)}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--cyan);transition:width 0.3s}
+.nav-links a:hover::after{width:100%}
+
+@media(max-width:768px){
+.nav-links{display:none}
+section{padding:60px 20px}
+.dashboard{grid-template-columns:1fr}
+.skills-grid{grid-template-columns:1fr}
+.projects-grid{grid-template-columns:1fr}
+.hero-terminal{padding:14px 18px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="noise"></div>
+<div class="scanline"></div>
+
+<nav class="nav">
+  <div class="nav-logo">ND<span>.</span></div>
+  <div class="nav-links">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#skills">Skills</a>
+    <a href="#certs">Certifications</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="content">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span> Available for opportunities</div>
+  <h1 class="hero-name">Nishan Dhakal</h1>
+  <p class="hero-title">Aspiring Cybersecurity Specialist</p>
+
+  <div class="hero-terminal">
+    <div class="terminal-bar"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div class="terminal-text">
+      <div><span class="prompt">nishan@kali:~$</span> <span class="cmd" id="typed-cmd"></span></div>
+      <div id="terminal-output"></div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- THREAT DASHBOARD -->
+<section id="dashboard">
+  <div class="reveal">
+    <div class="section-label">Real-time overview</div>
+    <h2 class="section-title">Threat Intelligence Dashboard</h2>
+  </div>
+
+  <div class="dashboard reveal">
+    <div class="stat-card">
+      <div class="stat-label">Threats Analysed</div>
+      <div class="stat-value cyan" data-count="2847">0</div>
+      <div class="stat-sub">Lab environment simulations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CTF Challenges Solved</div>
+      <div class="stat-value green" data-count="156">0</div>
+      <div class="stat-sub">TryHackMe &amp; HackTheBox</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Vulnerabilities Found</div>
+      <div class="stat-value amber" data-count="73">0</div>
+      <div class="stat-sub">Practice environments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Incident Reports</div>
+      <div class="stat-value red" data-count="34">0</div>
+      <div class="stat-sub">Academic projects</div>
+    </div>
+  </div>
+
+  <div class="threat-feed reveal">
+    <div class="threat-feed-header">
+      <div class="threat-feed-title"><span class="live-dot"></span> Simulated Threat Feed</div>
+    </div>
+    <div class="feed-entries" id="feed-entries"></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="reveal">
+    <div class="section-label">Technical arsenal</div>
+    <h2 class="section-title">Skills &amp; Technologies</h2>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-category reveal">
+      <div class="skill-cat-title"><span class="icon" style="background:rgba(0,212,255,0.1);color:var(--cyan)">&#9741;</span> Network Security</div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Wireshark / Packet Analysis</span><span class="skill-item-pct" style="color:var(--cyan)">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="85" style="background:var(--cyan)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Nmap / Recon</span><span class="skill-item-pct" style="color:var(--cyan)">80%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="80" style="background:var(--cyan)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Firewall Configuration</span><span class="skill-item-pct" style="color:var(--cyan)">70%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="70" style="background:var(--cyan)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">TCP/IP & DNS</span><span class="skill-item-pct" style="color:var(--cyan)">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="85" style="background:var(--cyan)"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title"><span class="icon" style="background:rgba(0,255,136,0.1);color:var(--green)">&#9760;</span> Offensive Security</div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Metasploit Framework</span><span class="skill-item-pct" style="color:var(--green)">75%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="75" style="background:var(--green)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Burp Suite</span><span class="skill-item-pct" style="color:var(--green)">70%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="70" style="background:var(--green)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">OWASP Top 10</span><span class="skill-item-pct" style="color:var(--green)">80%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="80" style="background:var(--green)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Vulnerability Assessment</span><span class="skill-item-pct" style="color:var(--green)">75%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="75" style="background:var(--green)"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title"><span class="icon" style="background:rgba(255,170,0,0.1);color:var(--amber)">&#8862;</span> Security Operations</div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">SIEM / Splunk</span><span class="skill-item-pct" style="color:var(--amber)">65%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="65" style="background:var(--amber)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Incident Response</span><span class="skill-item-pct" style="color:var(--amber)">70%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="70" style="background:var(--amber)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Log Analysis</span><span class="skill-item-pct" style="color:var(--amber)">75%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="75" style="background:var(--amber)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">NIST / ISO 27001</span><span class="skill-item-pct" style="color:var(--amber)">70%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="70" style="background:var(--amber)"></div></div></div>
+    </div>
+
+    <div class="skill-category reveal">
+      <div class="skill-cat-title"><span class="icon" style="background:rgba(170,68,255,0.1);color:var(--purple)">&#10095;</span> Development</div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Python</span><span class="skill-item-pct" style="color:var(--purple)">80%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="80" style="background:var(--purple)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Bash Scripting</span><span class="skill-item-pct" style="color:var(--purple)">75%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="75" style="background:var(--purple)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Linux Administration</span><span class="skill-item-pct" style="color:var(--purple)">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="85" style="background:var(--purple)"></div></div></div>
+      <div class="skill-item"><div class="skill-item-header"><span class="skill-item-name">Git / Version Control</span><span class="skill-item-pct" style="color:var(--purple)">80%</span></div><div class="skill-bar"><div class="skill-bar-fill" data-width="80" style="background:var(--purple)"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certs">
+  <div class="reveal">
+    <div class="section-label">Credentials</div>
+    <h2 class="section-title">Certifications &amp; Education</h2>
+  </div>
+
+  <div class="cert-timeline">
+    <div class="cert-item reveal">
+      <span class="cert-status progress">In Progress</span>
+      <div class="cert-name">Master of IT (Cybersecurity)</div>
+      <div class="cert-org">Specialisation in Cybersecurity &bull; Expected 2026</div>
+    </div>
+    <div class="cert-item reveal">
+      <span class="cert-status done">Completed</span>
+      <div class="cert-name">Bachelor of Information Technology</div>
+      <div class="cert-org">Foundation in systems, networks &amp; development</div>
+    </div>
+    <div class="cert-item reveal">
+      <span class="cert-status planned">Planned</span>
+      <div class="cert-name">CompTIA Security+</div>
+      <div class="cert-org">Industry-standard cybersecurity certification</div>
+    </div>
+    <div class="cert-item reveal">
+      <span class="cert-status planned">Planned</span>
+      <div class="cert-name">Certified Ethical Hacker (CEH)</div>
+      <div class="cert-org">EC-Council &bull; Offensive security fundamentals</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="reveal">
+    <div class="section-label">Lab work</div>
+    <h2 class="section-title">Projects &amp; Research</h2>
+  </div>
+
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon" style="background:rgba(0,212,255,0.1);color:var(--cyan)">&#9741;</div>
+        <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">Nmap</span></div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Network Vulnerability Scanner</div>
+        <div class="project-desc">Automated reconnaissance and vulnerability assessment tool built with Python. Performs port scanning, service enumeration, and generates professional PDF reports.</div>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">View Source &#8594;</a>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon" style="background:rgba(0,255,136,0.1);color:var(--green)">&#9760;</div>
+        <div class="project-tags"><span class="project-tag">Kali</span><span class="project-tag">Metasploit</span></div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Home Lab Environment</div>
+        <div class="project-desc">Virtualised enterprise network with Active Directory, SIEM integration, and vulnerable machines for practising attack and defence scenarios.</div>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">Documentation &#8594;</a>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon" style="background:rgba(255,170,0,0.1);color:var(--amber)">&#9888;</div>
+        <div class="project-tags"><span class="project-tag">SIEM</span><span class="project-tag">Splunk</span></div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Incident Response Playbook</div>
+        <div class="project-desc">Comprehensive IR documentation covering detection, containment, eradication, and recovery procedures aligned with NIST framework guidelines.</div>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">Read More &#8594;</a>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-header">
+        <div class="project-icon" style="background:rgba(170,68,255,0.1);color:var(--purple)">&#8962;</div>
+        <div class="project-tags"><span class="project-tag">CTF</span><span class="project-tag">Write-ups</span></div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">CTF Challenge Write-ups</div>
+        <div class="project-desc">Detailed solutions and methodology breakdowns for TryHackMe and HackTheBox challenges covering web exploitation, privilege escalation, and cryptography.</div>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">Browse &#8594;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="section-label">Get in touch</div>
+    <h2 class="section-title">Let's Connect</h2>
+  </div>
+
+  <div class="contact-grid reveal">
+    <a href="https://linkedin.com/in/nishandhakal" class="contact-card" target="_blank">
+      <div class="contact-icon">in</div>
+      <div class="contact-info"><div class="label">LinkedIn</div><div class="value">Nishan Dhakal</div></div>
+    </a>
+    <a href="https://github.com/nishandhakal" class="contact-card" target="_blank">
+      <div class="contact-icon">&lt;/&gt;</div>
+      <div class="contact-info"><div class="label">GitHub</div><div class="value">@nishandhakal</div></div>
+    </a>
+    <a href="mailto:nishan@example.com" class="contact-card">
+      <div class="contact-icon">@</div>
+      <div class="contact-info"><div class="label">Email</div><div class="value">nishan@example.com</div></div>
+    </a>
+    <a href="https://tryhackme.com" class="contact-card" target="_blank">
+      <div class="contact-icon">&#9760;</div>
+      <div class="contact-info"><div class="label">TryHackMe</div><div class="value">Profile</div></div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p class="quote">"Every system has a vulnerability &mdash; curiosity finds it first."</p>
+  <p>&copy; 2026 Nishan Dhakal &bull; Built with curiosity and caffeine</p>
+</footer>
+
+</div>
+
+<script>
+// Matrix rain background
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const cols = Math.floor(canvas.width / 16);
+const drops = Array(cols).fill(1);
+const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+function drawMatrix(){
+  ctx.fillStyle = 'rgba(5,10,20,0.06)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '14px monospace';
+  for(let i=0;i<drops.length;i++){
+    const t = chars[Math.floor(Math.random()*chars.length)];
+    ctx.fillText(t,i*16,drops[i]*16);
+    if(drops[i]*16>canvas.height&&Math.random()>0.975)drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix,50);
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
+
+// Terminal typing effect
+const commands = [
+  {cmd:'whoami', out:'nishan_dhakal // cybersecurity student & researcher'},
+  {cmd:'cat skills.txt', out:'[+] Network Security  [+] Penetration Testing  [+] SIEM  [+] Python'},
+  {cmd:'nmap -sV --script=vuln target.local', out:'Scanning... 3 open ports found. 1 critical vulnerability detected.'},
+  {cmd:'echo $MISSION', out:'"Securing digital frontiers, one vulnerability at a time."'},
+];
+let cmdIdx=0,charIdx=0;
+const typedEl=document.getElementById('typed-cmd');
+const outputEl=document.getElementById('terminal-output');
+
+function typeCommand(){
+  const current=commands[cmdIdx];
+  if(charIdx<current.cmd.length){
+    typedEl.textContent+=current.cmd[charIdx];
+    charIdx++;
+    setTimeout(typeCommand,50+Math.random()*60);
+  }else{
+    setTimeout(()=>{
+      outputEl.innerHTML+=`<div><span class="prompt">nishan@kali:~$</span> <span class="cmd">${current.cmd}</span></div><div><span class="out">${current.out}</span></div>`;
+      typedEl.textContent='';
+      charIdx=0;
+      cmdIdx=(cmdIdx+1)%commands.length;
+      setTimeout(typeCommand,1500);
+    },500);
+  }
+}
+setTimeout(typeCommand,2500);
+
+// Counter animation
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseInt(el.dataset.count);
+    const duration=2000;
+    const start=performance.now();
+    function update(now){
+      const elapsed=now-start;
+      const progress=Math.min(elapsed/duration,1);
+      const eased=1-Math.pow(1-progress,3);
+      el.textContent=Math.floor(eased*target).toLocaleString();
+      if(progress<1)requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// Threat feed simulation
+const threats=[
+  {type:'crit',cls:'',msg:'Brute force attempt detected on SSH (port 22)',time:''},
+  {type:'warn',cls:'warn',msg:'Suspicious DNS query to known C2 domain',time:''},
+  {type:'info',cls:'info',msg:'Firewall rule updated: blocked IP 192.168.1.105',time:''},
+  {type:'crit',cls:'',msg:'SQL injection attempt on /api/login endpoint',time:''},
+  {type:'warn',cls:'warn',msg:'Unusual outbound traffic spike detected',time:''},
+  {type:'info',cls:'info',msg:'TLS certificate renewed for *.secure.lab',time:''},
+  {type:'crit',cls:'',msg:'Privilege escalation attempt via CVE-2024-3094',time:''},
+  {type:'warn',cls:'warn',msg:'Failed authentication: 5 attempts from 10.0.0.42',time:''},
+  {type:'info',cls:'info',msg:'Malware signature database updated (v2026.04)',time:''},
+  {type:'crit',cls:'',msg:'Ransomware payload detected in quarantine sandbox',time:''},
+];
+const feedEl=document.getElementById('feed-entries');
+let feedIdx=0;
+function addFeedEntry(){
+  const t=threats[feedIdx%threats.length];
+  const now=new Date();
+  const time=now.toTimeString().slice(0,8);
+  const entry=document.createElement('div');
+  entry.className=`feed-entry ${t.cls}`;
+  entry.innerHTML=`<span class="time">${time}</span><span class="type ${t.type}">${t.type}</span><span class="msg">${t.msg}</span>`;
+  feedEl.insertBefore(entry,feedEl.firstChild);
+  if(feedEl.children.length>6)feedEl.removeChild(feedEl.lastChild);
+  feedIdx++;
+}
+addFeedEntry();addFeedEntry();addFeedEntry();
+setInterval(addFeedEntry,4000);
+
+// Scroll reveal
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      if(e.target.querySelector('[data-count]'))animateCounters();
+      e.target.querySelectorAll('.skill-bar-fill').forEach(bar=>{
+        bar.style.width=bar.dataset.width+'%';
+      });
+    }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+
+</body>
+</html>
